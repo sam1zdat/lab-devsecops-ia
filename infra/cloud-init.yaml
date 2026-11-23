@@ -1,0 +1,72 @@
+#cloud-config
+# Lab DevSecOps x IA — preparation de la VM au premier demarrage.
+# Installe le socle : Docker (depot officiel), outils de base, dependances du
+# bac a sable de Claude Code (bubblewrap, socat), uv. Claude Code lui-meme est
+# installe a la main (commande officielle), voir docs/guide-seance-1.md.
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - ca-certificates
+  - curl
+  - git
+  - tmux
+  - jq
+  - make
+  - unzip
+  - python3-venv
+  - python3-pip
+  - bubblewrap
+  - socat
+  - fail2ban
+
+write_files:
+  # Par defaut, les ports publies par Docker ecoutent sur 127.0.0.1 seulement.
+  - path: /etc/docker/daemon.json
+    permissions: "0644"
+    content: |
+      {
+        "ip": "127.0.0.1",
+        "log-driver": "json-file",
+        "log-opts": { "max-size": "10m", "max-file": "3" }
+      }
+  # SSH durci : cle uniquement, pas de root, tunnels locaux (-L) seulement.
+  - path: /etc/ssh/sshd_config.d/90-lab.conf
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+      X11Forwarding no
+      AllowTcpForwarding local
+      AllowAgentForwarding no
+      MaxAuthTries 3
+
+runcmd:
+  # Depot officiel Docker (format deb822), selon docs.docker.com/engine/install/ubuntu
+  - install -m 0755 -d /etc/apt/keyrings
+  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  - chmod a+r /etc/apt/keyrings/docker.asc
+  - |
+    . /etc/os-release
+    cat > /etc/apt/sources.list.d/docker.sources <<EOF
+    Types: deb
+    URIs: https://download.docker.com/linux/ubuntu
+    Suites: ${UBUNTU_CODENAME:-$VERSION_CODENAME}
+    Components: stable
+    Signed-By: /etc/apt/keyrings/docker.asc
+    EOF
+  - apt-get update
+  - DEBIAN_FRONTEND=noninteractive apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  # Attention : le groupe docker donne des droits equivalents a root sur la VM.
+  # Acceptable sur une VM de lab jetable ; voir la regle sur docker dans CLAUDE.md.
+  - usermod -aG docker __ADMIN_USER__
+  - systemctl enable --now docker
+  - systemctl enable --now fail2ban
+  - systemctl reload ssh || systemctl reload sshd || true
+  # uv (gestionnaire Python), pour l utilisateur admin
+  - su - __ADMIN_USER__ -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'
+  # Dossiers de travail
+  - su - __ADMIN_USER__ -c 'mkdir -p ~/.config/anthropic ~/.config/lab && chmod 700 ~/.config/anthropic ~/.config/lab'
+  - date -u +"%Y-%m-%dT%H:%M:%SZ" > /var/log/lab-socle-pret

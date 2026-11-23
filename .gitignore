@@ -1,0 +1,25 @@
+# Journaux des agents et des séances
+journaux/
+
+# Secrets : ne jamais versionner
+.env
+*.env
+**/.env
+*.pem
+*.key
+id_*
+*_deploy
+*_deploy.pub
+
+# Réglages locaux de Claude Code
+.claude/settings.local.json
+
+# Python, Node
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# Divers
+.DS_Store
+*.swp
