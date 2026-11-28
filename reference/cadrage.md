@@ -1,9 +1,13 @@
 # Cadrage du lab DevSecOps × IA
 
+[← Accueil](../README.md)
+
 Version 4 — 23 novembre 2026. Validé par l'utilisateur : abonnement Azure personnel,
 région France Central, SSH limité à une IP, clé OpenAI dédiée plafonnée à 10 $,
 AgentShield dans les contrôles, audit des outils d'agents (ECC), règle d'autonomie 11 avec
-accord réservé aux points sensibles, premier lot en « tranche fine ».
+accord réservé aux points sensibles, premier lab en « tranche fine ».
+
+Vocabulaire (28 novembre 2026) : le mot « lab » remplace « lot ». Le Lab N du cadrage est le dossier `lab-NN-nom/` du dépôt.
 
 ## Réponses aux six questions du prompt v4
 
@@ -18,13 +22,13 @@ Le lab sert à apprendre et de vitrine portfolio : dépôt public, rapport d'aud
 
 FinBot affiché dans le navigateur du PC, à l'adresse `http://localhost:8000`, par un
 tunnel SSH vers la VM. Puis une première injection de prompt réussie contre FinBot, avec
-sa trace (requête, réponse, ce qui prouve le succès) dans `exercices/lot-01/.../preuves/`.
+sa trace (requête, réponse, ce qui prouve le succès) dans `lab-01-finbot/preuves/`.
 
 ### 3. Langages et outils
 
 - Python (uv), Bash, Bicep, Docker Compose, GitHub Actions.
 - Claude Code (abonnement Pro) pour les agents de développement ; API Anthropic pour le
-  relecteur ; API OpenAI pour FinBot ; Ollama sur GPU Vast.ai à partir du lot 6.
+  relecteur ; API OpenAI pour FinBot ; Ollama sur GPU Vast.ai à partir du Lab 6.
 - Sécurité : gitleaks, Opengrep, CodeQL, Trivy (épinglé par SHA), Syft/Grype, Cosign,
   AgentShield, promptfoo, garak, PyRIT, NeMo Guardrails, ModelScan, fickling.
 
@@ -35,7 +39,7 @@ sa trace (requête, réponse, ce qui prouve le succès) dans `exercices/lot-01/.
 | Azure : groupe `rg-lab-devsecops-ia` (VM D4as_v5, disque, IP, réseau, budget) | Oui : la VM démarrée (≈ 0,11 à 0,36 $/h selon la région), le disque même VM arrêtée | `infra/detruire.sh` (suppression du groupe) |
 | API Anthropic (relecteur), API OpenAI (FinBot) | Oui, à l'usage, clés plafonnées | Non |
 | GitHub (dépôt privé, puis public sur décision) | Non | Rendre public, fusionner sur `main`, réécrire l'historique |
-| Vast.ai (à partir du lot 6) | Oui : GPU à l'heure, stockage même arrêté | Destruction d'instance |
+| Vast.ai (à partir du Lab 6) | Oui : GPU à l'heure, stockage même arrêté | Destruction d'instance |
 
 ### 5. La machine
 
@@ -47,14 +51,14 @@ VM Azure `Standard_D4as_v5` : 4 vCPU, 16 Go de RAM, disque de 128 Go, Ubuntu 24.
 - Les droits : Azure, GitHub (clé de déploiement), Vast.ai, Anthropic, OpenAI.
 - Les secrets : `~/.config/anthropic/`, `~/.config/lab/`, `~/.ssh/`.
 - Les dossiers : `infra/`, `.claude/` (installé depuis `_installation/`).
-- La validation de chaque lot, toute suppression, toute dépense, toute publication,
+- La validation de chaque lab, toute suppression, toute dépense, toute publication,
   toute sortie du bac à sable, tout outil d'agent tiers.
 
 ## Le bac à sable
 
 **Autorisé** : la VM du lab (aucune identité Azure), le dépôt du lab, les conteneurs de
 la VM (ports sur 127.0.0.1), les API Anthropic et OpenAI via les clés dédiées, GitHub
-via la clé de déploiement, et à partir du lot 6 une VM Vast.ai joignable par tunnel.
+via la clé de déploiement, et à partir du Lab 6 une VM Vast.ai joignable par tunnel.
 
 **Jamais** : le PC de l'utilisateur, ses autres dépôts, comptes et abonnements ; toute
 autre ressource Azure ; tout système tiers ; un port public autre que SSH ; `az`,
@@ -79,9 +83,9 @@ relecteur API.
 - Un tableau d'indicateurs : attaques réussies avant et après, par catégorie OWASP.
 - `infra/detruire.sh` supprime tout : `az group exists` répond `false`.
 
-## Lots
+## Labs
 
-| Lot | Contenu | Critère de réussite visible |
+| Lab | Contenu | Critère de réussite visible |
 |---|---|---|
 | 1 | **Tranche fine** : fichiers de pilotage, FinBot (sous-module épinglé) lancé sur la VM, tunnel SSH, première injection, `verifier.sh` minimal | FinBot s'affiche sur `http://localhost:8000` via le tunnel. La preuve de la première injection est dans `preuves/`. `verifier.sh` sort en 0. |
 | 2 | **Durcir le socle** : installation des réglages depuis `_installation/`, bac à sable actif, AgentShield dans `verifier.sh`, DVMCP lancé | `verifier.sh` sort en 0 avec AgentShield sans constat critique ni élevé. Un défi DVMCP s'affiche. |
