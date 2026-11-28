@@ -1,5 +1,5 @@
 // =============================================================================
-// Lab DevSecOps x IA — VM de travail (lots 0 a 4)
+// Lab DevSecOps x IA — VM de travail (labs 0 a 4)
 // Portee : groupe de ressources dedie. Abonnement personnel uniquement.
 // Principes : aucun port ouvert hors SSH depuis une seule IP, aucune identite
 // Azure sur la VM (les agents ne peuvent rien faire dans Azure), arret
